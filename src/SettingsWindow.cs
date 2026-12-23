@@ -123,7 +123,7 @@ namespace TextLens
             {
                 Listening = !Listening;
                 UpdateShortcut();
-                SetMessage(Listening ? "Press Fn or another key. Esc cancels." : "");
+                SetMessage(Listening ? "Press the key you want to bind. Esc cancels." : "");
             };
             panel.Children.Add(shortcutRow);
             Deactivated += (sender, args) =>
