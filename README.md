@@ -9,7 +9,7 @@ Text Lens is a Windows tray app that summarizes selected text or expands it with
 ## Get started
 
 1. Run Text Lens, paste a [Gemini API key](https://aistudio.google.com/api-keys) into Settings, and save.
-2. Highlight text and hold **Right Ctrl** while scrolling. **Scroll down** to summarize or **up** to add detail. Pause briefly between adjustments.
+2. Highlight text and hold **Ctrl** (either key) while scrolling. **Scroll down** to summarize or **up** to add detail. Pause briefly between adjustments.
 3. Press **Esc** to dismiss the overlay. Double-click the tray icon to reopen Settings.
 
 Enable **Start with Windows** in Settings to launch Text Lens at sign-in.

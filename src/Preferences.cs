@@ -23,12 +23,12 @@ namespace TextLens
 
         internal string Shortcut
         {
-            get { return ExtraKey == Native.F24 ? "Right Ctrl" : "Right Ctrl or " + KeyName(ExtraKey); }
+            get { return ShortcutName(ExtraKey); }
         }
 
-        internal static string KeyName(int key)
+        internal static string ShortcutName(int extraKey)
         {
-            return key == Native.F24 ? "F24" : ((Keys)key).ToString();
+            return extraKey == Native.F24 || Native.IsControl(extraKey) ? "Ctrl" : "Ctrl or " + (Keys)extraKey;
         }
 
         internal static bool ValidModel(string value)

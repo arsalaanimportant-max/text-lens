@@ -7,6 +7,8 @@ namespace TextLens
 {
     internal static class Native
     {
+        internal const int Control = 0x11;
+        internal const int LeftControl = 0xA2;
         internal const int RightControl = 0xA3;
         internal const int F24 = 0x87;
         internal const int Escape = 0x1B;
@@ -175,16 +177,28 @@ namespace TextLens
             return (GetAsyncKeyState(key) & 0x8000) != 0;
         }
 
+        internal static bool IsControl(int key)
+        {
+            return key == Control || key == LeftControl || key == RightControl;
+        }
+
+        internal static bool ShortcutHeld(int extraKey, int released, Func<int, bool> isDown)
+        {
+            return (released != LeftControl && isDown(LeftControl)) ||
+                (released != RightControl && isDown(RightControl)) ||
+                (!IsControl(extraKey) && released != extraKey && isDown(extraKey));
+        }
+
         internal static bool SendCopy()
         {
             // Avoid injecting a modified shortcut into the source application.
             if (IsDown(0x10) || IsDown(0x12) || IsDown(0x5B) || IsDown(0x5C) || IsDown(0x43))
                 return false;
 
-            bool controlHeld = IsDown(0x11);
+            bool controlHeld = IsDown(Control);
             Input[] input = controlHeld
                 ? new[] { Keyboard(0x43, false), Keyboard(0x43, true) }
-                : new[] { Keyboard(0x11, false), Keyboard(0x43, false), Keyboard(0x43, true), Keyboard(0x11, true) };
+                : new[] { Keyboard(Control, false), Keyboard(0x43, false), Keyboard(0x43, true), Keyboard(Control, true) };
             return SendInput((uint)input.Length, input, Marshal.SizeOf(typeof(Input))) == input.Length;
         }
 

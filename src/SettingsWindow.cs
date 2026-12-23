@@ -289,9 +289,7 @@ namespace TextLens
         {
             learn.Content = Listening ? "Listening…" : "Bind key";
             reset.Visibility = extraKey == Native.F24 ? Visibility.Collapsed : Visibility.Visible;
-            shortcut.Text = extraKey == Native.F24
-                ? "Right Ctrl + scroll"
-                : "Right Ctrl or " + Preferences.KeyName(extraKey) + " + scroll";
+            shortcut.Text = Preferences.ShortcutName(extraKey) + " + scroll";
         }
 
         private void ApplyTitleBar()

@@ -33,6 +33,7 @@ namespace TextLens
         private int depth, direction, queuedGestures, scrollVersion;
         private bool active, displayingRewrite;
         private const string WheelHint = "Hold shortcut  ·  ↑ Expand  ·  ↓ Condense";
+        private static readonly Func<int, bool> IsKeyDown = Native.IsDown;
         private readonly bool preview;
 
         [STAThread]
@@ -176,7 +177,9 @@ namespace TextLens
             if (code >= 0 && gesture.Pending && (kind == Native.KeyUp || kind == Native.SystemKeyUp))
             {
                 int released = Marshal.ReadInt32(data);
-                if ((released == Native.RightControl || released == preferences.ExtraKey) && !ShortcutHeld(released))
+                if (released == Native.Control)
+                    released = (Marshal.ReadInt32(data, 8) & 1) != 0 ? Native.RightControl : Native.LeftControl;
+                if ((Native.IsControl(released) || released == preferences.ExtraKey) && !ShortcutHeld(released))
                     FinishScroll();
             }
             return Native.CallNextHookEx(keyboardHook, code, message, data);
@@ -184,8 +187,7 @@ namespace TextLens
 
         private bool ShortcutHeld(int released = 0)
         {
-            return (released != Native.RightControl && Native.IsDown(Native.RightControl)) ||
-                (released != preferences.ExtraKey && Native.IsDown(preferences.ExtraKey));
+            return Native.ShortcutHeld(preferences.ExtraKey, released, IsKeyDown);
         }
 
         private bool SettingsFocused

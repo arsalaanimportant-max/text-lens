@@ -19,7 +19,7 @@ namespace TextLens
             try
             {
                 Verify().GetAwaiter().GetResult();
-                File.WriteAllText(args[1], "Passed. Verified paginated model discovery, rewrite compatibility, startup command, relaunch signaling, rewrite plans, lens sizing, scroll gestures, and Gemini streaming.");
+                File.WriteAllText(args[1], "Passed. Verified both Ctrl keys, scroll gestures, model discovery, rewrite compatibility, startup, lens sizing, and Gemini streaming.");
                 return 0;
             }
             catch (Exception error)
@@ -35,6 +35,7 @@ namespace TextLens
             Check(StartupRegistration.BuildCommand(executable) == "\"C:\\Example Folder\\Text Lens.exe\" --startup",
                 "Windows startup must quote the executable path and request tray-only launch.");
             VerifyRelaunch();
+            VerifyShortcut();
             VerifyScrollGestures();
             VerifyLensSizing();
             VerifyRewriteLimits();
@@ -100,6 +101,24 @@ namespace TextLens
                     Check(error.Message.Contains("length limit"), "Expected a length limit message.");
                 }
             }
+        }
+
+        private static void VerifyShortcut()
+        {
+            const int extra = 0x78;
+            var pressed = new HashSet<int>();
+            Check(!Native.ShortcutHeld(extra, 0, pressed.Contains), "Unmodified wheel input must pass through.");
+            pressed.Add(Native.LeftControl);
+            Check(Native.ShortcutHeld(extra, 0, pressed.Contains), "Left Ctrl should summon the lens.");
+            Check(!Native.ShortcutHeld(extra, Native.LeftControl, pressed.Contains), "Releasing Left Ctrl should finish the gesture.");
+            pressed.Add(Native.RightControl);
+            Check(Native.ShortcutHeld(extra, Native.LeftControl, pressed.Contains), "Right Ctrl should keep the gesture active.");
+            pressed.Remove(Native.LeftControl);
+            Check(Native.ShortcutHeld(extra, 0, pressed.Contains), "Right Ctrl should also summon the lens.");
+            Check(!Native.ShortcutHeld(Native.RightControl, Native.RightControl, pressed.Contains),
+                "A redundant Ctrl binding should not keep a gesture active.");
+            pressed.Add(extra);
+            Check(Native.ShortcutHeld(extra, Native.RightControl, pressed.Contains), "A held custom modifier should keep the gesture active.");
         }
 
         private static IList RequestParts(Dictionary<string, object> request)
