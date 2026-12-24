@@ -34,14 +34,16 @@ namespace TextLens
         private bool active, displayingRewrite;
         private const string WheelHint = "Hold shortcut  ·  ↑ Explain  ·  ↓ Summarize";
         private static readonly Func<int, bool> IsKeyDown = Native.IsDown;
+        private readonly bool preview;
 
         [STAThread]
         private static int Main(string[] args)
         {
             if (args.Length > 0 && args[0] == "--self-test") return SelfTest.Run(args);
+            bool preview = args.Length > 0 && args[0] == "--preview";
             bool startup = args.Length > 0 && args[0] == StartupRegistration.LaunchArgument;
             bool first;
-            string instanceName = "Local\\TextLens.Desktop";
+            string instanceName = preview ? "Local\\TextLens.Preview" : "Local\\TextLens.Desktop";
             using (var activation = CreateActivationEvent(instanceName))
             using (var instance = new Mutex(true, instanceName, out first))
             {
@@ -54,9 +56,9 @@ namespace TextLens
                 try
                 {
                     var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-                    using (var program = new Program(app))
+                    using (var program = new Program(app, preview))
                     {
-                        Action open = program.OpenSettings;
+                        Action open = preview ? (Action)program.Preview : program.OpenSettings;
                         RegisteredWaitHandle listener = ThreadPool.RegisterWaitForSingleObject(activation,
                             (state, timedOut) => app.Dispatcher.BeginInvoke(open), null, Timeout.Infinite, false);
                         if (!startup) app.Dispatcher.BeginInvoke(open);
@@ -82,11 +84,13 @@ namespace TextLens
             return new EventWaitHandle(false, EventResetMode.AutoReset, instanceName + ".Activate");
         }
 
-        private Program(Application app)
+        private Program(Application app, bool preview)
         {
             this.app = app;
+            this.preview = preview;
             preferences = Preferences.Load();
-            lens = new LensWindow(Dismiss, OpenSettings);
+            lens = new LensWindow(preview ? (Action)(() => app.Shutdown()) : Dismiss, OpenSettings);
+            lens.ShowInTaskbar = preview;
             scrollPause = new DispatcherTimer { Interval = ScrollGesture.Pause };
             scrollPause.Tick += (sender, args) => FinishScroll();
             render = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(45) };
@@ -126,7 +130,7 @@ namespace TextLens
             if (code >= 0)
             {
                 int kind = message.ToInt32();
-                if (kind == Native.MouseWheel && !SettingsFocused && ShortcutHeld())
+                if (!preview && kind == Native.MouseWheel && !SettingsFocused && ShortcutHeld())
                 {
                     var evt = (Native.MouseEvent)Marshal.PtrToStructure(data, typeof(Native.MouseEvent));
                     short delta = (short)(evt.Data >> 16);
@@ -144,7 +148,7 @@ namespace TextLens
                     if (!lens.Contains(evt.Point))
                     {
                         ResetScroll();
-                        app.Dispatcher.BeginInvoke(new Action(Dismiss));
+                        app.Dispatcher.BeginInvoke(new Action(CloseLens));
                     }
                 }
             }
@@ -166,7 +170,7 @@ namespace TextLens
                 if ((active || gesture.Pending || queuedGestures > 0) && key == Native.Escape)
                 {
                     ResetScroll();
-                    app.Dispatcher.BeginInvoke(new Action(Dismiss));
+                    app.Dispatcher.BeginInvoke(new Action(CloseLens));
                     return new IntPtr(1);
                 }
             }
@@ -418,6 +422,12 @@ namespace TextLens
             lens.Clear();
         }
 
+        private void CloseLens()
+        {
+            if (preview) app.Shutdown();
+            else Dismiss();
+        }
+
         private void OpenSettings()
         {
             Dismiss();
@@ -430,6 +440,15 @@ namespace TextLens
             settings = new SettingsWindow(preferences, saved => { preferences = saved; UpdateTray(); });
             settings.Closed += (sender, args) => { settings = null; };
             settings.Show();
+        }
+
+        private void Preview()
+        {
+            active = true;
+            lens.Present(new Native.Point());
+            lens.Update("A city stays cooler when its streets have shade. Trees reduce the heat absorbed by pavement, " +
+                "and their leaves cool the air as water evaporates. The strongest effect is usually close to the trees.",
+                WheelHint, 1);
         }
 
         public void Dispose()
