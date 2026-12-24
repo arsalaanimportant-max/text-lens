@@ -31,8 +31,9 @@ namespace TextLens
             var json = new JavaScriptSerializer();
             bool expand = direction > 0;
             string task = expand
-                ? "Elaborate on the original passage with relevant details. Restore important examples, " +
-                    "context, and qualifications from the source. Explain how its ideas connect where the source supports it."
+                ? "Explain the original selection clearly. For code, explain what it does, how it works, " +
+                    "and the purpose of important logic, using the selected code as evidence. For prose, " +
+                    "clarify the ideas, relationships, and relevant context. Add useful detail where supported."
                 : "Summarize the original passage clearly and concisely. State its main point, keep the essential " +
                     "supporting facts and qualifications, and omit repetition and secondary detail.";
             const string instructions = "Rewrite the quoted source in its original language using only what it supports. " +
@@ -57,9 +58,10 @@ namespace TextLens
                 "summary that preserves the central meaning and essential caveats. A substantial article may support " +
                 "several levels, such as an overview, a short summary, and a one-sentence takeaway. " +
                 "An already concise title or clear sentence may support no shorter level. " +
-                "In longer, list progressively more detailed levels from the closest to the source to the fullest " +
-                "faithful explanation. Include a level only if it adds useful explanation of an example, relationship, " +
-                "or context that the selection actually provides. A title with supporting text can use that context. " +
+                "In longer, list progressively deeper explanations of the source. For code, consider its purpose, " +
+                "control flow, important operations, inputs and outputs when evident. Explain only what can be " +
+                "inferred from the selected code. For prose, explain ideas and relationships using the source. " +
+                "Include a level only if it adds useful understanding. A title with supporting text can use that context. " +
                 "A standalone title or simple sentence with no further context may warrant no expansion. " +
                 "Stop before inventing facts, examples, assumptions, or padding. Do not guess what an unselected article contains. " +
                 "Use an empty array for a direction with no useful rewrite. Each level is one short, distinct " +

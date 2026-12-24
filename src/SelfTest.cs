@@ -73,7 +73,7 @@ namespace TextLens
                     Check(instructions.Contains(i == 0 ? "up (more detail)" : "down (more concise)"), "Direction missing.");
                     Check(instructions.Contains("Selected level: " + plan.At(i == 0 ? 1 : -1)), "The model-selected depth is missing.");
                     Check(instructions.StartsWith(i == 0
-                        ? "Elaborate on the original passage with relevant details."
+                        ? "Explain the original selection clearly."
                         : "Summarize the original passage clearly and concisely.", StringComparison.Ordinal),
                         "The request should lead with an explicit rewrite instruction for the direction.");
                     if (i == 0)

@@ -1,6 +1,6 @@
 # Text Lens
 
-Text Lens is a Windows tray app that summarizes selected text or expands it with more detail using Gemini. Rewrites appear in a movable overlay and use the original selection as their source.
+Text Lens is a Windows tray app that summarizes selected text or expands it with more detail using Gemini. It can also analyze and explain selected code. Rewrites appear in a movable overlay and use the original selection as their source.
 
 ## Download
 
